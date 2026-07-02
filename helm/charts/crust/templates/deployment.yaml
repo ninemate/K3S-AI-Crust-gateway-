@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "crust.fullname" . }}
+  labels:
+    {{- include "crust.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "crust.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "crust.labels" . | nindent 8 }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+    spec:
+      containers:
+        - name: crust
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            {{- if .Values.crust.endpoint }}
+            - --endpoint
+            - {{ .Values.crust.endpoint }}
+            {{- end }}
+            {{- if .Values.crust.apiKey }}
+            - --api-key
+            - {{ .Values.crust.apiKey }}
+            {{- end }}
+            {{- range .Values.crust.extraArgs }}
+            - {{ . }}
+            {{- end }}
+          ports:
+            - containerPort: 9090
+              protocol: TCP
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/crust/rules.yaml
+              subPath: rules.yaml
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "crust.fullname" . }}-config

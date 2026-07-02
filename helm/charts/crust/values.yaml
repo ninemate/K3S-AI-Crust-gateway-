@@ -1,0 +1,53 @@
+# Crust Helm chart default values
+# Override via values.local.yaml or --set
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/bakelens/crust
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  port: 9090
+  type: ClusterIP
+
+ingress:
+  enabled: false
+  host: crust.lan
+  # tls:
+  #   enabled: true
+  #   secretName: crust-tls
+
+crust:
+  listenAddress: "0.0.0.0"
+  foreground: true
+  # Provider endpoint and API key
+  endpoint: ""
+  apiKey: ""
+  # Additional CLI flags
+  extraArgs: []
+
+config:
+  rules: {}
+  # Custom rules YAML (merged with built-in rules)
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 256Mi
+  requests:
+    cpu: 100m
+    memory: 64Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  targetPendingRequests: 10
+
+monitoring:
+  enabled: true
+  serviceMonitor:
+    interval: 15s
+    scrapeTimeout: 10s

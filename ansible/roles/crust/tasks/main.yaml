@@ -1,0 +1,55 @@
+---
+- name: Copy image tarball to remote
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../../docker/crust-nobip39-arm64.tar"
+    dest: /tmp/crust-nobip39-arm64.tar
+    mode: 0644
+- name: Import image into k3s containerd
+  become: yes
+  command: k3s ctr images import /tmp/crust-nobip39-arm64.tar
+  register: import_result
+  changed_when: '"imported" in import_result.stdout'
+- name: Tag image for Helm deployment
+  become: yes
+  command: k3s ctr images tag localhost/crust:nobip39-arm64 ghcr.io/bakelens/crust:latest
+  register: tag_result
+  changed_when: '"tagged" in tag_result.stdout'
+- name: Ensure namespace exists
+  kubernetes.core.k8s:
+    name: "{{ crust_namespace | default('ai-gateway') }}"
+    api_version: v1
+    kind: Namespace
+    state: present
+- name: Copy Crust Helm chart to remote
+  ansible.builtin.copy:
+    src: "{{ helm_charts.crust.path }}/"
+    dest: /tmp/crust-chart
+    mode: preserve
+- name: Deploy / upgrade Crust Helm chart
+  kubernetes.core.helm:
+    name: "{{ helm_charts.crust.name }}"
+    chart_ref: /tmp/crust-chart
+    release_namespace: "{{ helm_charts.crust.namespace }}"
+    state: present
+    values:
+      image:
+        repository: "{{ crust_image.split(':')[0] }}"
+        tag: "{{ crust_image.split(':')[1] | default('latest') }}"
+      crust:
+        endpoint: "{{ crust_endpoint }}"
+        apiKey: "{{ crust_api_key }}"
+      ingress:
+        enabled: true
+        host: "{{ ingress_host | default('crust.lan') }}"
+      # KEDA HTTP addon kikapcsolva (single-node RPi, nincs LoadBalancer).
+      # Ha később kell HTTP-alapú autoscaling: keresd a megfelelő pod-ot a KEDA namespace-ben.
+      autoscaling:
+        enabled: false
+      monitoring:
+        enabled: true
+- name: Wait for deployment to roll out
+  become: yes
+  command: >
+    kubectl rollout status deployment/{{ helm_charts.crust.name }}
+    -n {{ helm_charts.crust.namespace }}
+  changed_when: false

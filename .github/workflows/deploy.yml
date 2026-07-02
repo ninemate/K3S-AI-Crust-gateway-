@@ -1,0 +1,24 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "helm/**"
+      - "ansible/**"
+      - "config/**"
+      - "docker/**"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint Helm chart
+        run: |
+          helm lint helm/charts/crust/
+
+      - name: Check Ansible syntax
+        run: |
+          ansible-lint ansible/playbooks/*.yml || true

@@ -1,0 +1,24 @@
+# Custom security rules for Crust gateway
+# These supplement the built-in 42 security rules.
+# See: https://github.com/BakeLens/crust
+
+rules:
+  # Block access to project-specific sensitive dirs
+  - block: "/data/secrets/**"
+    actions: [read, write]
+    message: "Access to secrets directory blocked"
+
+  # Allow only specific git remotes
+  - name: restrict-git-remote
+    match:
+      command: "re:git\\s+remote\\s+add"
+    message: "Only specific remotes allowed"
+
+  # Rate limiting for high-frequency tool calls
+  - name: rate-limit-read
+    match:
+      tool: "read"
+    rate_limit:
+      count: 100
+      period: "1m"
+    message: "Read rate limit exceeded"

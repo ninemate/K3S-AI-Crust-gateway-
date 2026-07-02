@@ -1,0 +1,30 @@
+# Secrets — keep local
+ansible/inventory/group_vars/all/vault.yaml
+ansible/inventory/hosts.yaml
+helm/charts/crust/values.local.yaml
+config/*.local.yaml
+
+# Ansible vault password file
+.ansible-vault-password
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Docker build artifacts
+docker/.build/
+
+# Crust image tarball (large, local build)
+docker/*.tar*
+
+# External repo clone (https://github.com/BakeLens/crust)
+gwrepo/
+
+# Helm
+helm/charts/**/charts/
+helm/charts/**/tmp/

@@ -1,0 +1,8 @@
+# 🔒 Ansible vault — real values go here (gitignored)
+# Use: ansible-vault create ansible/inventory/group_vars/all/vault.yaml
+# Example structure:
+
+# crust_endpoint: "https://openrouter.ai/api"
+# crust_api_key: "sk-xxxxx..."
+# grafana_remote_write_url: "https://grafana.lan/api/prom/push"
+# grafana_remote_write_token: "glsa_xxxxx..."

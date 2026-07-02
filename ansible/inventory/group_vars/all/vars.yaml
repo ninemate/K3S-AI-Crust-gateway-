@@ -1,0 +1,37 @@
+# Public variables (safe for git)
+# Override in vault.yaml for secrets
+
+k3s_version: v1.32.2+k3s1
+k3s_install_url: "https://get.k3s.io"
+
+crust_image: ghcr.io/bakelens/crust:latest
+crust_port: 9090
+crust_namespace: ai-gateway
+crust_endpoint: "https://openrouter.ai/api"
+# crust_api_key: a vault.yaml-ban (ansible-vault encryptelve)
+
+helm_charts:
+  crust:
+    name: crust
+    path: "{{ playbook_dir }}/../../helm/charts/crust"
+    namespace: "{{ crust_namespace }}"
+  prometheus:
+    name: kube-prometheus-stack
+    repo: https://prometheus-community.github.io/helm-charts
+    version: 87.4.0
+    namespace: monitoring
+  keda:
+    name: keda
+    repo: https://kedacore.github.io/charts
+    version: 2.x
+    namespace: keda
+  # KEDA HTTP addon — HTTP-alapú autoscaling a crust-hoz.
+  # Kikapcsolva, mert single-node RPi-n nincs LoadBalancer, és CPU-alapú HPA is elég.
+  # Ha később kell: keresd a megfelelő pod-ot a KEDA namespace-ben.
+  # keda_http:
+  #   name: keda-add-ons-http
+  #   repo: https://kedacore.github.io/charts
+  #   version: 0.15.0
+  #   namespace: keda
+
+grafana_remote_write_enabled: true

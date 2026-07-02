@@ -1,0 +1,8 @@
+---
+# Deploy: update only the Crust gateway
+# Usage: ansible-playbook ansible/playbooks/deploy.yml --ask-vault-pass
+
+- name: Update Crust gateway
+  hosts: all
+  roles:
+    - crust

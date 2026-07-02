@@ -1,0 +1,35 @@
+{{- if .Values.autoscaling.enabled }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ include "crust.fullname" . }}
+  labels:
+    {{- include "crust.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    name: {{ include "crust.fullname" . }}
+    kind: Deployment
+    apiVersion: apps/v1
+  minReplicaCount: {{ .Values.autoscaling.minReplicas }}
+  maxReplicaCount: {{ .Values.autoscaling.maxReplicas }}
+  triggers:
+    - type: http
+      metadata:
+        host: {{ .Values.ingress.host | default "crust.lan" }}
+        pendingRequests: {{ .Values.autoscaling.targetPendingRequests | quote }}
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 60
+          policies:
+            - type: Percent
+              value: 50
+              periodSeconds: 30
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - type: Pods
+              value: 2
+              periodSeconds: 15
+{{- end }}

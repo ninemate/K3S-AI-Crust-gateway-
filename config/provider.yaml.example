@@ -1,0 +1,15 @@
+# LLM provider configuration for Crust gateway
+# Copy to config/provider.local.yaml and fill in your values
+# Crust auto-detects provider from model name by default.
+
+# For OpenCode Go subscription:
+endpoint: "https://opencode.ai/zen/go"
+api_key: "sk-your-api-key-here"
+
+# For direct Anthropic:
+# endpoint: "https://api.anthropic.com"
+# api_key: "sk-ant-your-api-key-here"
+
+# For OpenAI:
+# endpoint: "https://api.openai.com"
+# api_key: "sk-your-api-key-here"

@@ -1,0 +1,9 @@
+# Local overrides — copy to values.local.yaml (gitignored)
+
+crust:
+  endpoint: "https://opencode.ai/zen/go"
+  apiKey: "sk-your-api-key-here"
+
+ingress:
+  enabled: true
+  host: crust.lan

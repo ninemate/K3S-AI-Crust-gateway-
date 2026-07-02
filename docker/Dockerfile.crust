@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+FROM --platform=linux/${TARGETARCH} golang:1.26.1-bookworm AS builder
+
+ARG TARGETARCH
+
+WORKDIR /src
+COPY gwrepo/go.mod gwrepo/go.sum ./
+RUN go mod download
+COPY gwrepo/ .
+
+ENV CI=true
+RUN bash install.sh --local . --prefix /usr/local/bin --data-dir /tmp/crust-data \
+    --no-font --no-completion --no-tui
+
+FROM --platform=linux/${TARGETARCH} debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m -u 1000 crust && \
+    mkdir -p /home/crust/.crust/rules.d && chown -R crust:crust /home/crust/.crust
+
+COPY --from=builder /usr/local/bin/crust /usr/local/bin/crust
+
+USER crust
+WORKDIR /home/crust
+
+EXPOSE 9090
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:9090/health || exit 1
+ENTRYPOINT ["crust", "start", "--foreground", "--listen-address", "0.0.0.0"]

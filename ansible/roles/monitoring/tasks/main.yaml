@@ -1,0 +1,62 @@
+---
+- name: Ensure monitoring namespaces exist
+  kubernetes.core.k8s:
+    name: "{{ item }}"
+    api_version: v1
+    kind: Namespace
+    state: present
+  loop:
+    - monitoring
+    - keda
+
+- name: Create Grafana remote write secret
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: grafana-remote-write
+        namespace: monitoring
+      stringData:
+        token: "{{ grafana_remote_write_token }}"
+  when:
+    - grafana_remote_write_enabled | default(false)
+    - grafana_remote_write_token is defined
+    - grafana_remote_write_token | length > 0
+
+- name: Deploy kube-prometheus-stack
+  kubernetes.core.helm:
+    name: prometheus
+    chart_ref: "{{ helm_charts.prometheus.name }}"
+    chart_repo_url: "{{ helm_charts.prometheus.repo }}"
+    chart_version: "{{ helm_charts.prometheus.version }}"
+    release_namespace: monitoring
+    state: present
+    values:
+      grafana:
+        enabled: false
+      alertmanager:
+        enabled: false
+      prometheus:
+        prometheusSpec:
+          remoteWrite:
+            - url: "{{ grafana_remote_write_url }}"
+              authorization:
+                type: Bearer
+                credentialsSecret:
+                  name: grafana-remote-write
+                  key: token
+      # Node exporter kikapcsolva: a hoston már fut dockerben, portütközés (9100)
+      prometheus-node-exporter:
+        enabled: false
+  when: grafana_remote_write_enabled | default(false)
+
+- name: Deploy KEDA
+  kubernetes.core.helm:
+    name: keda
+    chart_ref: "{{ helm_charts.keda.name }}"
+    chart_repo_url: "{{ helm_charts.keda.repo }}"
+    chart_version: "{{ helm_charts.keda.version }}"
+    release_namespace: keda
+    state: present

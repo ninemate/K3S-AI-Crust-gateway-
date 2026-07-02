@@ -1,0 +1,12 @@
+apiVersion: v2
+name: crust
+description: Crust AI Security Gateway — transparent proxy for AI agents
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - ai
+  - security
+  - gateway
+  - proxy
+home: https://github.com/BakeLens/crust
